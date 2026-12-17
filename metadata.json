@@ -1,0 +1,6 @@
+{
+  "name": "AI Model Testing Arena",
+  "description": "Benchmark and compare AI models (Gemini, GPT, Claude) across accuracy, latency, cost, and test cases with asynchronous queue and background workers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

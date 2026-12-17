@@ -1,0 +1,45 @@
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ai-model-testing-arena-backend
+
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/ai_model_testing_arena}
+      auto-index-creation: true
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:arena}
+    password: ${RABBITMQ_PASSWORD:arena123}
+    listener:
+      simple:
+        acknowledge-mode: auto
+        prefetch: 1
+        concurrency: 3
+        max-concurrency: 5
+
+arena:
+  fastapi:
+    base-url: ${FASTAPI_SERVICE_URL:http://localhost:8000}
+    timeout-ms: 30000
+
+  worker:
+    max-retries: 3
+
+  rabbitmq:
+    exchange: arena.exchange
+    queue: arena.evaluation.queue
+    routing-key: arena.evaluation
+    task-queue: arena.task.queue
+    task-routing-key: arena.task
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

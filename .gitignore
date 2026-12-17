@@ -1,0 +1,30 @@
+# Node.js / Frontend
+node_modules/
+build/
+dist/
+coverage/
+
+# Java / Maven
+**/target/
+*.class
+
+# Python / FastAPI
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env*
+!.env.example
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
