@@ -1,4 +1,3 @@
-
 package com.arena.eval.controller;
 
 import com.arena.eval.client.FastApiClient;
@@ -58,17 +57,18 @@ public class EvaluationController {
         );
     }
 
-    @GetMapping("/models")
-    public Map<String, Object> models() {
-        return Map.of("models", List.of(
-                spec("gemini-2.5-flash", "Gemini 2.5 Flash",
-                        "google", "Google", 0.0003, 0.0025),
-                spec("gpt-4o-mini", "GPT-4o mini",
-                        "openai", "OpenAI", 0.00015, 0.0006),
-                spec("claude-3-5-sonnet", "Claude 3.5 Sonnet",
-                        "anthropic", "Anthropic", 0.003, 0.015)
-        ));
-    }
+@GetMapping("/models")
+public Map<String, Object> models() {
+    return Map.of("models", List.of(
+            spec("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite",
+        "google", "Google", 0.000075, 0.00030),
+            spec("gpt-4o-mini", "GPT-4o mini",
+                    "openai", "OpenAI", 0.0025, 0.0100),
+            spec("groq-gpt-oss-120b", "GPT-OSS 120B (Groq)",
+                    "groq", "Groq", 0.00033, 0.00071)
+    ));
+}
+
 public record QuickTestRequest(
         @NotBlank String question,
         @NotBlank String expectedAnswer,

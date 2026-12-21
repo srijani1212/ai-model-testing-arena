@@ -9,10 +9,11 @@ from schemas import MatchType, ModelEvaluationResult
 
 PRICING_VERSION = "2026-10"
 
+
 MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
-    "gemini-2.5-flash": {
-        "id": "gemini-2.5-flash",
-        "name": "Gemini 2.5 Flash",
+    "gemini-3.5-flash-lite": {
+        "id": "gemini-3.5-flash-lite",
+        "name": "Gemini 3.5 Flash",
         "provider": "google",
         "cost_per_1k_input": 0.000075,
         "cost_per_1k_output": 0.00030,
@@ -28,14 +29,15 @@ MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
         "context_window": 128000,
         "description": "OpenAI model",
     },
-    "claude-3-5-sonnet": {
-        "id": "claude-3-5-sonnet",
-        "name": "Claude 3.5 Sonnet",
-        "provider": "anthropic",
-        "cost_per_1k_input": 0.0030,
-        "cost_per_1k_output": 0.0150,
-        "context_window": 200000,
-        "description": "Anthropic model",
+    "groq-gpt-oss-120b": {
+        "id": "groq-gpt-oss-120b",
+        "name": "GPT-OSS 120B (Groq)",
+        "provider": "groq",
+        "api_model": "openai/gpt-oss-120b",
+        "cost_per_1k_input": 0.00033,
+        "cost_per_1k_output": 0.00071,
+        "context_window": 131072,
+        "description": "OpenAI GPT-OSS 120B hosted on Groq",
     },
 }
 
@@ -60,6 +62,7 @@ def evaluate_match(
     expected_answer: str,
     match_type: MatchType,
 ) -> tuple[bool, float, str]:
+
     cleaned = clean_text(raw_response)
     expected = clean_text(expected_answer)
 
@@ -79,8 +82,12 @@ def evaluate_match(
         # Numerical comparison only when both strings contain a simple number.
         try:
             number_pattern = r"[-+]?\d*\.?\d+"
-            response_numbers = re.findall(number_pattern, cleaned.replace(",", ""))
-            expected_numbers = re.findall(number_pattern, expected.replace(",", ""))
+            response_numbers = re.findall(
+                number_pattern, cleaned.replace(",", "")
+            )
+            expected_numbers = re.findall(
+                number_pattern, expected.replace(",", "")
+            )
 
             if response_numbers and expected_numbers:
                 response_number = float(response_numbers[0])
@@ -88,6 +95,7 @@ def evaluate_match(
 
                 if abs(response_number - expected_number) < 1e-4:
                     return True, 1.0, cleaned
+
         except (ValueError, TypeError):
             pass
 
@@ -97,7 +105,7 @@ def evaluate_match(
         if expected and expected.casefold() in cleaned.casefold():
             return True, 1.0, cleaned
 
-        # Heuristic only; do not treat this as a reliable general semantic evaluator.
+        # Heuristic only; not a reliable general semantic evaluator.
         response_words = set(re.findall(r"\w+", cleaned.casefold()))
         expected_words = set(re.findall(r"\w+", expected.casefold()))
 
@@ -144,10 +152,14 @@ async def query_model_and_evaluate(
     try:
         async with httpx.AsyncClient(timeout=60) as http:
 
+            # GOOGLE GEMINI
             if model_id.startswith("gemini"):
                 key = os.environ.get("GEMINI_API_KEY")
+
                 if not key:
-                    raise RuntimeError("GEMINI_API_KEY is not configured")
+                    raise RuntimeError(
+                        "GEMINI_API_KEY is not configured"
+                    )
 
                 url = (
                     "https://generativelanguage.googleapis.com/v1beta/"
@@ -170,6 +182,7 @@ async def query_model_and_evaluate(
                         "generationConfig": {"temperature": 0},
                     },
                 )
+
                 response.raise_for_status()
                 data = response.json()
 
@@ -184,10 +197,14 @@ async def query_model_and_evaluate(
                 provider_input = usage.get("promptTokenCount")
                 provider_output = usage.get("candidatesTokenCount")
 
+            # OPENAI
             elif model_id.startswith("gpt-"):
                 key = os.environ.get("OPENAI_API_KEY")
+
                 if not key:
-                    raise RuntimeError("OPENAI_API_KEY is not configured")
+                    raise RuntimeError(
+                        "OPENAI_API_KEY is not configured"
+                    )
 
                 response = await http.post(
                     "https://api.openai.com/v1/chat/completions",
@@ -201,6 +218,7 @@ async def query_model_and_evaluate(
                         "temperature": 0,
                     },
                 )
+
                 response.raise_for_status()
                 data = response.json()
 
@@ -215,41 +233,47 @@ async def query_model_and_evaluate(
                 provider_input = usage.get("prompt_tokens")
                 provider_output = usage.get("completion_tokens")
 
-            elif model_id.startswith("claude-"):
-                key = os.environ.get("ANTHROPIC_API_KEY")
+            # GROQ
+            elif model_spec.get("provider") == "groq":
+                key = os.environ.get("GROQ_API_KEY")
+
                 if not key:
-                    raise RuntimeError("ANTHROPIC_API_KEY is not configured")
+                    raise RuntimeError(
+                        "GROQ_API_KEY is not configured"
+                    )
 
                 response = await http.post(
-                    "https://api.anthropic.com/v1/messages",
-                    headers={
-                        "x-api-key": key,
-                        "anthropic-version": "2023-06-01",
-                    },
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {key}"},
                     json={
-                        "model": model_id,
-                        "max_tokens": 256,
-                        "temperature": 0,
-                        "system": system_prompt,
+                        "model": model_spec["api_model"],
                         "messages": [
-                            {"role": "user", "content": question}
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": question},
                         ],
+                        "temperature": 0,
+                        "max_tokens": 256,
                     },
                 )
+
                 response.raise_for_status()
                 data = response.json()
 
                 raw_response = (
-                    data.get("content", [{}])[0].get("text", "")
+                    data.get("choices", [{}])[0]
+                    .get("message", {})
+                    .get("content", "")
+                    or ""
                 )
 
                 usage = data.get("usage", {})
-                provider_input = usage.get("input_tokens")
-                provider_output = usage.get("output_tokens")
+                provider_input = usage.get("prompt_tokens")
+                provider_output = usage.get("completion_tokens")
 
             else:
                 raise RuntimeError(f"Unsupported model: {model_id}")
 
+            # TOKEN USAGE
             if (
                 isinstance(provider_input, int)
                 and isinstance(provider_output, int)
@@ -257,6 +281,7 @@ async def query_model_and_evaluate(
                 input_tokens = provider_input
                 output_tokens = provider_output
                 token_usage_source = "PROVIDER"
+
             else:
                 input_tokens = estimate_tokens(question)
                 output_tokens = estimate_tokens(raw_response)
@@ -267,6 +292,7 @@ async def query_model_and_evaluate(
         raw_response = ""
         output_tokens = 0
 
+    # LATENCY AND COST
     elapsed_ms = round((time.perf_counter() - start_time) * 1000)
     total_tokens = input_tokens + output_tokens
 
@@ -275,6 +301,7 @@ async def query_model_and_evaluate(
         + output_tokens / 1000.0 * model_spec["cost_per_1k_output"]
     )
 
+    # EVALUATION
     is_pass, score, cleaned = evaluate_match(
         raw_response,
         expected_answer,

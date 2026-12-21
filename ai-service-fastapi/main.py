@@ -1,5 +1,8 @@
 import asyncio
 import os
+from dotenv import load_dotenv
+from typing import List
+load_dotenv()
 from typing import List
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
