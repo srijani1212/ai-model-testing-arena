@@ -1,26 +1,66 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
-
 # AI Model Testing Arena
 
-Spring Boot owns evaluations, jobs, persisted results, and metrics. FastAPI calls the selected real LLM provider. React displays the live queue and evaluation dashboard.
+AI Model Testing Arena is a platform for comparing and evaluating different LLMs using a common set of test cases.
 
-View your app in AI Studio: https://ai.studio/apps/239de642-5f9b-4f5e-b306-1923393de14d
+The application uses Spring Boot to manage evaluations, background jobs, results, and metrics. A separate FastAPI service handles requests to the selected LLM providers, while the React frontend provides the evaluation dashboard and queue monitoring.
 
-## Run all services
+## Tech Stack
 
-Copy `.env.example` to `.env` and set at least one provider key. Docker Desktop is required.
+- **Frontend:** React, TypeScript, Vite
+- **Backend:** Java 17, Spring Boot
+- **AI Service:** Python, FastAPI
+- **Message Broker:** RabbitMQ
+- **Database:** MongoDB
+- **Containerization:** Docker, Docker Compose
 
+## Getting Started
 
-`docker compose up --build`
+### Prerequisites
 
-Open `http://localhost:3000`. The frontend proxies `/api` to Spring Boot, which calls FastAPI at `http://ai-eval-service:8000`.
+- Docker Desktop
+- API key for at least one supported LLM provider
 
-## Local development
+### Setup
 
-- Backend: use Java 17+, then run `mvn spring-boot:run` from `backend-spring-boot`. It defaults to an in-memory H2 database, so PostgreSQL is not required for a quick run.
-- FastAPI: `pip install -r ai-service-fastapi/requirements.txt`; then `uvicorn main:app --app-dir ai-service-fastapi --reload`.
-- React: `npm install`; then `npm run dev`. Set `VITE_BACKEND_URL` if Spring Boot is not on port 8080.
+1. Clone the repository:
 
-Provider keys are server-side environment variables only; never put them in `VITE_*` variables.
+   ```bash
+   git clone https://github.com/srijani1212/ai-model-testing-arena.git
+   cd ai-model-testing-arena
+   ```
+
+2. Create your environment file:
+
+   ```bash
+   copy .env.example .env
+   ```
+
+3. Add your API keys to `.env`. Configure at least one provider.
+
+4. Start the application:
+
+   ```bash
+   docker compose up --build
+   ```
+
+5. Open the application:
+
+   **http://localhost:3000**
+
+Docker Compose starts the frontend, Spring Boot backend, FastAPI service, MongoDB, and RabbitMQ.
+
+The frontend communicates with Spring Boot through Nginx, and Spring Boot sends evaluation requests to the FastAPI service.
+
+## Running Services Individually
+
+For local development, the services can also be started separately.
+
+- **Spring Boot:** Requires Java 17+ and Maven. Run `mvn spring-boot:run` from `backend-spring-boot`. MongoDB and RabbitMQ must be available.
+- **FastAPI:** Install dependencies using `pip install -r ai-service-fastapi/requirements.txt`, then run `uvicorn main:app --app-dir ai-service-fastapi --reload`.
+- **React:** Run `npm install` followed by `npm run dev`.
+
+## Configuration
+
+Provider API keys are managed through environment variables and accessed by the backend services.
+
+Keep API keys and other credentials in `.env`. Never expose them through frontend variables prefixed with `VITE_` or commit them to the repository.
