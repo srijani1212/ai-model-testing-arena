@@ -110,6 +110,7 @@ public Map<String, Object> quickTest(
             details.put("isPass", raw.get("is_pass"));
             details.put("cleanedResponse", raw.get("cleaned_response"));
             details.put("rawResponse", raw.get("raw_response"));
+            details.put("errorMessage", raw.get("error_message"));
             details.put("latencyMs", raw.get("latency_ms"));
             details.put("totalTokens", raw.get("total_tokens"));
             details.put("estimatedCostUsd", raw.get("estimated_cost_usd"));
