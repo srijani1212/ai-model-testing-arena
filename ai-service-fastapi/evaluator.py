@@ -184,10 +184,7 @@ async def query_model_and_evaluate(
                     },
                 )
 
-                if response.is_error:
-                    raise RuntimeError(
-                        f"OpenRouter HTTP {response.status_code}: {response.text}"
-                    )
+                response.raise_for_status()
                 data = response.json()
 
                 raw_response = (
@@ -265,7 +262,10 @@ async def query_model_and_evaluate(
                     },
                 )
 
-                response.raise_for_status()
+                if response.is_error:
+                    raise RuntimeError(
+                        f"OpenRouter HTTP {response.status_code}: {response.text}"
+                    )
                 data = response.json()
 
                 raw_response = (
