@@ -62,9 +62,9 @@ public Map<String, Object> models() {
     return Map.of("models", List.of(
             spec("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite",
                     "google", "Google", 0.000075, 0.00030),
-            spec("qwen-openrouter", "Qwen3.8 27B",
+            spec("qwen-openrouter", "Nemotron 3.5 Super VL",
                     "openrouter", "OpenRouter", 0.0, 0.0),
-            spec("groq-gpt-oss-120b", "GPT-OSS 120B",
+            spec("groq-gpt-oss-120b", "GLM 5.3",
                     "openrouter", "OpenRouter", 0.0, 0.0)
     ));
 }
