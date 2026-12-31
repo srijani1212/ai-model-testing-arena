@@ -13,31 +13,32 @@ PRICING_VERSION = "2026-10"
 MODEL_REGISTRY: Dict[str, Dict[str, Any]] = {
     "gemini-3.5-flash-lite": {
         "id": "gemini-3.5-flash-lite",
-        "name": "Gemini 3.5 Flash",
+        "name": "Gemini 3.5 Flash-Lite",
         "provider": "google",
         "cost_per_1k_input": 0.000075,
         "cost_per_1k_output": 0.00030,
         "context_window": 1048576,
         "description": "Google Gemini model",
     },
-    "gpt-4o-mini": {
-        "id": "gpt-4o-mini",
-        "name": "GPT-4o mini",
-        "provider": "openai",
-        "cost_per_1k_input": 0.0025,
-        "cost_per_1k_output": 0.0100,
-        "context_window": 128000,
-        "description": "OpenAI model",
+    "qwen-openrouter": {
+        "id": "qwen-openrouter",
+        "name": "Qwen3.8 27B",
+        "provider": "openrouter",
+        "api_model": "qwen/qwen3.8-27b:free",
+        "cost_per_1k_input": 0.0,
+        "cost_per_1k_output": 0.0,
+        "context_window": 262144,
+        "description": "Qwen3.8 27B via OpenRouter free route",
     },
     "groq-gpt-oss-120b": {
         "id": "groq-gpt-oss-120b",
-        "name": "GPT-OSS 120B (Groq)",
-        "provider": "groq",
-        "api_model": "openai/gpt-oss-120b",
-        "cost_per_1k_input": 0.00033,
-        "cost_per_1k_output": 0.00071,
+        "name": "GPT-OSS 120B (OpenRouter)",
+        "provider": "openrouter",
+        "api_model": "openai/gpt-oss-120b:free",
+        "cost_per_1k_input": 0.0,
+        "cost_per_1k_output": 0.0,
         "context_window": 131072,
-        "description": "OpenAI GPT-OSS 120B hosted on Groq",
+        "description": "GPT-OSS 120B via OpenRouter free route",
     },
 }
 
@@ -233,7 +234,49 @@ async def query_model_and_evaluate(
                 provider_input = usage.get("prompt_tokens")
                 provider_output = usage.get("completion_tokens")
 
-            # GROQ
+            # OPENROUTER (QWEN AND GPT-OSS)
+            elif model_spec.get("provider") == "openrouter":
+                key = os.environ.get("OPENROUTER_API_KEY")
+
+                if not key:
+                    raise RuntimeError(
+                        "OPENROUTER_API_KEY is not configured"
+                    )
+
+                response = await http.post(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {key}",
+                        "Content-Type": "application/json",
+                        "HTTP-Referer": "https://ai-model-testing-arena.vercel.app",
+                        "X-Title": "AI Model Testing Arena",
+                    },
+                    json={
+                        "model": model_spec["api_model"],
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": question},
+                        ],
+                        "temperature": 0,
+                        "max_tokens": 256,
+                    },
+                )
+
+                response.raise_for_status()
+                data = response.json()
+
+                raw_response = (
+                    data.get("choices", [{}])[0]
+                    .get("message", {})
+                    .get("content", "")
+                    or ""
+                )
+
+                usage = data.get("usage", {})
+                provider_input = usage.get("prompt_tokens")
+                provider_output = usage.get("completion_tokens")
+
+            # LEGACY GROQ SUPPORT (not used by the current model registry)
             elif model_spec.get("provider") == "groq":
                 key = os.environ.get("GROQ_API_KEY")
 

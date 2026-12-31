@@ -61,11 +61,11 @@ public class EvaluationController {
 public Map<String, Object> models() {
     return Map.of("models", List.of(
             spec("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite",
-        "google", "Google", 0.000075, 0.00030),
-            spec("gpt-4o-mini", "GPT-4o mini",
-                    "openai", "OpenAI", 0.0025, 0.0100),
-            spec("groq-gpt-oss-120b", "GPT-OSS 120B (Groq)",
-                    "groq", "Groq", 0.00033, 0.00071)
+                    "google", "Google", 0.000075, 0.00030),
+            spec("qwen-openrouter", "Qwen3.8 27B",
+                    "openrouter", "OpenRouter", 0.0, 0.0),
+            spec("groq-gpt-oss-120b", "GPT-OSS 120B",
+                    "openrouter", "OpenRouter", 0.0, 0.0)
     ));
 }
 
@@ -150,8 +150,8 @@ public Map<String, Object> quickTest(
                         "title", "Capitals & Geography Arena",
                         "description", "Factual recall benchmark.",
                         "modelIds", List.of(
-                                "gemini-2.5-flash",
-                                "gpt-4o-mini"
+                                "gemini-3.5-flash-lite",
+                                "qwen-openrouter"
                         ),
                         "cases", List.of(
                                 Map.of(
