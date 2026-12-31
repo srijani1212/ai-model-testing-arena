@@ -1,3 +1,4 @@
+
 import React from 'react';
 import {
   Trophy,
@@ -80,7 +81,7 @@ export const ComparisonCards: React.FC<ComparisonCardsProps> = ({
         </div>
       </div>
 
-      {/* Primary Comparison Matrix Card (Matches User's Exact Mockup) */}
+      {/* Primary Comparison Matrix Card */}
       {metrics && metrics.length > 0 ? (
         <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
           <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -130,7 +131,7 @@ export const ComparisonCards: React.FC<ComparisonCardsProps> = ({
 
                       <h3 className="text-lg font-bold text-slate-900 mb-4">{m.modelName}</h3>
 
-                      {/* Primary Three Metrics as requested */}
+                      {/* Primary Three Metrics */}
                       <div className="space-y-3.5 mb-6">
                         {/* Accuracy */}
                         <div className="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -243,7 +244,7 @@ export const ComparisonCards: React.FC<ComparisonCardsProps> = ({
           <TrendingUp className="w-12 h-12 text-slate-400 mx-auto mb-3" />
           <h3 className="text-base font-semibold text-slate-900 mb-1">No Evaluation Results Yet</h3>
           <p className="text-sm text-slate-500 max-w-md mx-auto mb-4">
-            Select an evaluation or create a new benchmark evaluation to compare Gemini, GPT, and Claude.
+            Select an evaluation or create a new benchmark evaluation to compare Gemini, GLM, and Nemotron.
           </p>
           <button
             onClick={onOpenNewEvaluation}
@@ -262,36 +263,36 @@ export const ComparisonCards: React.FC<ComparisonCardsProps> = ({
             <h4 className="text-sm font-bold text-slate-900">Google Gemini</h4>
           </div>
           <p className="text-xs text-slate-500 mb-2">
-            Gemini 3.8 Flash delivers ultra-low latency, native high throughput, and the most cost-effective tokens ($0.075/1M in, $0.30/1M out).
+            Gemini 3.5 Flash-Lite delivers fast, efficient responses with cost-effective token usage through the Google Gemini API.
           </p>
           <div className="text-[11px] text-slate-600 font-mono bg-slate-50 p-2 rounded border border-slate-100">
-            Model: gemini-3.8-flash (Direct API)
+            Model: gemini-3.5-flash-lite (Direct API)
           </div>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-slate-200">
           <div className="flex items-center gap-2 mb-2">
             <span className="w-3 h-3 rounded-full bg-emerald-500" />
-            <h4 className="text-sm font-bold text-slate-900">OpenAI GPT</h4>
+            <h4 className="text-sm font-bold text-slate-900">Z.ai GLM</h4>
           </div>
           <p className="text-xs text-slate-500 mb-2">
-            GPT-4o & GPT-4o-mini offer reliable logical reasoning and standardized outputs across structured queries and code comprehension.
+            GLM 5.3 provides AI-powered text generation and reasoning through the OpenRouter API.
           </p>
           <div className="text-[11px] text-slate-600 font-mono bg-slate-50 p-2 rounded border border-slate-100">
-            Model: gpt-4o / gpt-4o-mini
+            Model: z-ai/glm-5.3:free
           </div>
         </div>
 
         <div className="bg-white p-4 rounded-xl border border-slate-200">
           <div className="flex items-center gap-2 mb-2">
             <span className="w-3 h-3 rounded-full bg-amber-500" />
-            <h4 className="text-sm font-bold text-slate-900">Anthropic Claude</h4>
+            <h4 className="text-sm font-bold text-slate-900">NVIDIA Nemotron</h4>
           </div>
           <p className="text-xs text-slate-500 mb-2">
-            Claude 3.5 Sonnet & Claude 3 Haiku excel in contextual nuances, strict adherence to negative instructions, and concise accuracy.
+            Nemotron 3.5 Super VL provides AI-powered text generation and reasoning through the OpenRouter API.
           </p>
           <div className="text-[11px] text-slate-600 font-mono bg-slate-50 p-2 rounded border border-slate-100">
-            Model: claude-3-5-sonnet / claude-3-haiku
+            Model: nvidia/nemotron-3.5-super-vl:free
           </div>
         </div>
       </div>
