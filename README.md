@@ -1,32 +1,47 @@
 # AI Model Testing Arena
 
-A full-stack platform to test, benchmark, and compare multiple Large Language Models (LLMs) using common prompts.
+A web-based platform to evaluate and compare AI models based on response accuracy, latency, token usage, and estimated API cost.
 
 ## Features
 
-- **Multi-Model Testing:** Compare responses from multiple LLMs using the same prompt.
-- **Response Evaluation:** Assess model responses against expected answers.
-- **Performance Metrics:** Track response latency and token consumption.
-- **Cost Estimation:** Display estimated API costs for model requests.
-- **Async Processing:** Uses RabbitMQ to manage asynchronous evaluation workflows.
-- **Result Storage:** Stores evaluation results using MongoDB.
+- **Multi-Model Testing:** Compare Gemini 3.5 Flash-Lite, GLM 5.3, and Nemotron 3.5 Super VL.
+- **Response Evaluation:** Supports Exact, Case-Insensitive, Contains, and Semantic matching.
+- **Performance Metrics:** Measures response time, token usage, and estimated API cost.
+- **Quick Test:** Evaluate model responses against an expected answer.
+- **Benchmark Testing:** Run evaluation test cases across multiple models.
+- **Async Processing:** Uses RabbitMQ for asynchronous evaluation workflows.
 
 ## Tech Stack
 
-- **Frontend:** React, TypeScript, Vite
-- **Backend:** Java, Spring Boot
-- **AI Service:** Python, FastAPI
-- **Database:** MongoDB
-- **Message Broker:** RabbitMQ
-- **AI Models:** Gemini, GPT-OSS (via Groq)
-- **Deployment:** Vercel, Render
+| Component | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Backend | Java, Spring Boot |
+| AI Service | Python, FastAPI |
+| AI Integration | Google Gemini API, OpenRouter |
+| Database | MongoDB Atlas |
+| Messaging | RabbitMQ |
+| Deployment | Vercel, Render |
 
 ## Architecture
 
-React Frontend → Spring Boot Backend → FastAPI AI Service → LLM Providers
-
-MongoDB stores evaluation results, while RabbitMQ supports asynchronous evaluation workflows.
+- **Frontend:** Provides the interface for submitting questions and viewing evaluation results.
+- **Spring Boot Backend:** Handles API requests and coordinates evaluation workflows.
+- **FastAPI Service:** Integrates with AI providers, processes responses, and evaluates model outputs.
+- **MongoDB:** Stores evaluation-related data.
+- **RabbitMQ:** Supports asynchronous task processing.
 
 ## Live Demo
 
-https://ai-model-testing-arena.vercel.app/
+[AI Model Testing Arena](https://ai-model-testing-arena.vercel.app/)
+
+## Configuration
+
+Configure the following environment variables before running the application:
+
+- `GEMINI_API_KEY`
+- `OPENROUTER_API_KEY`
+
+---
+
+Built to explore LLM evaluation, multi-model comparison, and AI application development.
